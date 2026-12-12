@@ -1,0 +1,36 @@
+@model BalikMoSinta.Web.Models.LostReport
+@{
+    ViewData["Title"] = "Delete Lost Report";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white py-3">
+                <h1 class="h4 mb-0">Confirm Delete Lost Report</h1>
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-3">Are you sure you want to permanently delete this lost report?</p>
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4">Title</dt>
+                    <dd class="col-sm-8">@Model.Title</dd>
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.Category?.Name</dd>
+                    <dt class="col-sm-4">Location</dt>
+                    <dd class="col-sm-8">@Model.Location?.Name</dd>
+                    <dt class="col-sm-4">Date Lost</dt>
+                    <dd class="col-sm-8">@Model.DateLost.ToString("MMM dd, yyyy")</dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">@Model.Status</dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Delete Report</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

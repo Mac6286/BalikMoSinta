@@ -1,0 +1,72 @@
+@model BalikMoSinta.Web.ViewModels.LostReportFormViewModel
+@{
+    ViewData["Title"] = "Report Lost Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-pup-maroon text-white py-3">
+                <h1 class="h4 mb-0">Report Lost Item</h1>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-medium"></label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g., Blue PUP Tumbler" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-medium"></label>
+                            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                                <option value="">-- Select Category --</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LocationId" class="form-label fw-medium"></label>
+                            <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select">
+                                <option value="">-- Select Location --</option>
+                            </select>
+                            <span asp-validation-for="LocationId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DateLost" class="form-label fw-medium"></label>
+                        <input asp-for="DateLost" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="DateLost" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-medium"></label>
+                        <textarea asp-for="Description" rows="4" class="form-control" placeholder="Describe distinguishing marks, color, brand, etc."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Photos" class="form-label fw-medium"></label>
+                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <div class="form-text text-warning-emphasis fw-medium">
+                            Privacy reminder: Please cover ID numbers, student numbers, and other personal details in photos.
+                        </div>
+                        <span asp-validation-for="Photos" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pup-maroon">Submit Lost Report</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

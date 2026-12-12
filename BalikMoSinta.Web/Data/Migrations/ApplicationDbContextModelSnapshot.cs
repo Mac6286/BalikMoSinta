@@ -225,6 +225,8 @@ namespace BalikMoSinta.Web.Data.Migrations
 
                     b.HasIndex("FoundItemId");
 
+                    b.HasIndex("LostReportId");
+
                     b.ToTable("ItemImages", t =>
                         {
                             t.HasCheckConstraint("CK_ItemImage_SingleParent", "([LostReportId] IS NOT NULL AND [FoundItemId] IS NULL) OR ([LostReportId] IS NULL AND [FoundItemId] IS NOT NULL)");
@@ -290,6 +292,51 @@ namespace BalikMoSinta.Web.Data.Migrations
                             Description = "Other PUP Campus Buildings or Outdoor Areas",
                             Name = "Others"
                         });
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.LostReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateLost")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LostReports");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -463,7 +510,41 @@ namespace BalikMoSinta.Web.Data.Migrations
                         .HasForeignKey("FoundItemId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("BalikMoSinta.Web.Models.LostReport", "LostReport")
+                        .WithMany("Images")
+                        .HasForeignKey("LostReportId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("FoundItem");
+
+                    b.Navigation("LostReport");
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.LostReport", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "User")
+                        .WithMany("LostReports")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -520,9 +601,16 @@ namespace BalikMoSinta.Web.Data.Migrations
             modelBuilder.Entity("BalikMoSinta.Web.Models.ApplicationUser", b =>
                 {
                     b.Navigation("FoundItems");
+
+                    b.Navigation("LostReports");
                 });
 
             modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
+                {
+                    b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.LostReport", b =>
                 {
                     b.Navigation("Images");
                 });
