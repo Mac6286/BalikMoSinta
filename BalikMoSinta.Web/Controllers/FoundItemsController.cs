@@ -17,18 +17,50 @@ public class FoundItemsController(
     NotificationService notificationService) : Controller
 {
     [AllowAnonymous]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? keyword, int? categoryId, int? locationId)
     {
-        var items = await context.FoundItems
+        var query = context.FoundItems
             .AsNoTracking()
             .Include(f => f.Category)
             .Include(f => f.Location)
             .Include(f => f.Images)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var term = keyword.Trim();
+            query = query.Where(f => f.Title.Contains(term) || f.Description.Contains(term));
+        }
+
+        if (categoryId.HasValue)
+        {
+            query = query.Where(f => f.CategoryId == categoryId.Value);
+        }
+
+        if (locationId.HasValue)
+        {
+            query = query.Where(f => f.LocationId == locationId.Value);
+        }
+
+        var items = await query
             .OrderByDescending(f => f.DateFound)
             .ThenByDescending(f => f.Id)
             .ToListAsync();
 
-        return View(items);
+        var categories = await context.Categories.AsNoTracking().OrderBy(c => c.Id).ToListAsync();
+        var locations = await context.Locations.AsNoTracking().OrderBy(l => l.Id).ToListAsync();
+
+        var vm = new FoundItemFilterViewModel
+        {
+            Keyword = keyword,
+            CategoryId = categoryId,
+            LocationId = locationId,
+            Categories = new SelectList(categories, "Id", "Name", categoryId),
+            Locations = new SelectList(locations, "Id", "Name", locationId),
+            Items = items
+        };
+
+        return View(vm);
     }
 
     [AllowAnonymous]
