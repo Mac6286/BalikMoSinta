@@ -1,0 +1,40 @@
+@model BalikMoSinta.Web.ViewModels.ClaimFormViewModel
+@{
+    ViewData["Title"] = "Submit Claim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-pup-maroon text-white py-3">
+                <h1 class="h4 mb-0">Submit a Claim</h1>
+                <small class="text-pup-gold">@Model.FoundItemTitle</small>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="FoundItemId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProofDescription" class="form-label fw-medium"></label>
+                        <textarea asp-for="ProofDescription" rows="5" class="form-control"
+                                  placeholder="Describe specific details only the owner would know (e.g., contents, wallpaper, scratches, serial/engraving)..."></textarea>
+                        <div class="form-text">
+                            Only you and the finder can see your proof description.
+                        </div>
+                        <span asp-validation-for="ProofDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pup-maroon">Submit Claim</button>
+                        <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@Model.FoundItemId" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

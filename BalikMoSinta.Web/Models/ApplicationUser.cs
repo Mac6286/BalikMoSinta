@@ -21,4 +21,6 @@ public class ApplicationUser : IdentityUser
 
     public ICollection<FoundItem> FoundItems { get; set; } = new List<FoundItem>();
     public ICollection<LostReport> LostReports { get; set; } = new List<LostReport>();
+    public ICollection<Claim> Claims { get; set; } = new List<Claim>();
+    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 }

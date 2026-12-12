@@ -87,7 +87,10 @@
 
                 @if (Model.IsOwner)
                 {
-                    <div class="d-flex gap-2 border-top pt-3">
+                    <div class="d-flex flex-wrap gap-2 border-top pt-3">
+                        <a asp-controller="Claims" asp-action="Review" asp-route-foundItemId="@item.Id" class="btn btn-pup-gold btn-sm">
+                            Review Claims @(Model.PendingClaimsCount > 0 ? $"({Model.PendingClaimsCount} pending)" : "")
+                        </a>
                         @if (item.Status != FoundItemStatus.Returned)
                         {
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-pup-maroon btn-sm">Edit</a>
@@ -95,8 +98,53 @@
                         }
                         else
                         {
-                            <span class="text-muted small">Returned items cannot be edited or deleted.</span>
+                            <span class="text-muted small align-self-center">Returned items cannot be edited or deleted.</span>
                         }
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="border-top pt-3">
+                        @if (Model.CurrentUserClaim != null)
+                        {
+                            var claimBadge = Model.CurrentUserClaim.Status switch
+                            {
+                                ClaimStatus.Pending => "bg-warning text-dark",
+                                ClaimStatus.Approved => "bg-success",
+                                ClaimStatus.Rejected => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                            <div class="p-3 bg-light rounded border mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold small">Your Claim</span>
+                                    <span class="badge @claimBadge">@Model.CurrentUserClaim.Status</span>
+                                </div>
+                                <p class="small mb-2" style="white-space: pre-line;">@Model.CurrentUserClaim.ProofDescription</p>
+                                @if (Model.CurrentUserClaim.Status == ClaimStatus.Pending)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <a asp-controller="Claims" asp-action="Edit" asp-route-id="@Model.CurrentUserClaim.Id" class="btn btn-outline-dark btn-sm">Edit Claim</a>
+                                        <form asp-controller="Claims" asp-action="Withdraw" asp-route-id="@Model.CurrentUserClaim.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw Claim</button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (Model.CanSubmitClaim)
+                        {
+                            <a asp-controller="Claims" asp-action="Create" asp-route-foundItemId="@item.Id" class="btn btn-pup-maroon">
+                                Claim This Item
+                            </a>
+                        }
+                    </div>
+                }
+                else if (item.Status != FoundItemStatus.Returned)
+                {
+                    <div class="border-top pt-3">
+                        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-outline-dark btn-sm">
+                            Log in to claim this item
+                        </a>
                     </div>
                 }
             </div>

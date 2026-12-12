@@ -50,4 +50,7 @@ public class FoundItemDetailsViewModel
     public string FinderName { get; set; } = string.Empty;
     public string? FinderEmail { get; set; }
     public string? FinderContactNumber { get; set; }
+    public Claim? CurrentUserClaim { get; set; }
+    public bool CanSubmitClaim { get; set; }
+    public int PendingClaimsCount { get; set; }
 }
