@@ -18,4 +18,6 @@ public class ApplicationUser : IdentityUser
     [Phone]
     [Display(Name = "Contact Number")]
     public string ContactNumber { get; set; } = string.Empty;
+
+    public ICollection<FoundItem> FoundItems { get; set; } = new List<FoundItem>();
 }
