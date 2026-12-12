@@ -1,0 +1,119 @@
+@model BalikMoSinta.Web.ViewModels.LostReportDetailsViewModel
+@{
+    ViewData["Title"] = Model.Report.Title;
+    var report = Model.Report;
+    var badgeClass = report.Status == LostReportStatus.Open ? "bg-danger" : "bg-secondary";
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index" class="link-pup-maroon">Lost Reports</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@report.Title</li>
+    </ol>
+</nav>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        @if (report.Images.Any())
+        {
+            <div class="card border-0 shadow-sm p-2">
+                <img src="@report.Images.First().FilePath" class="img-fluid rounded mb-2" style="max-height: 360px; object-fit: contain;" alt="@report.Title" />
+                @if (report.Images.Count > 1)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var img in report.Images)
+                        {
+                            <a href="@img.FilePath" target="_blank" rel="noopener">
+                                <img src="@img.FilePath" class="rounded border" style="width: 72px; height: 72px; object-fit: cover;" alt="@report.Title" />
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm bg-light d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
+                <span>No photos uploaded</span>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge @badgeClass fs-6">@report.Status</span>
+                    <small class="text-muted">Lost on @report.DateLost.ToString("MMMM dd, yyyy")</small>
+                </div>
+
+                <h1 class="h3 fw-bold text-pup-maroon mb-2">@report.Title</h1>
+                <p class="text-muted small mb-3">
+                    <strong>Category:</strong> @report.Category?.Name &nbsp;|&nbsp;
+                    <strong>Location:</strong> @report.Location?.Name &nbsp;|&nbsp;
+                    <strong>Reported by:</strong> @Model.ReporterName
+                </p>
+
+                <h2 class="h6 fw-semibold">Description</h2>
+                <p class="mb-4" style="white-space: pre-line;">@report.Description</p>
+
+                @if (Model.IsOwner)
+                {
+                    <div class="d-flex flex-wrap gap-2 border-top pt-3">
+                        @if (report.Status == LostReportStatus.Open)
+                        {
+                            <a asp-action="Edit" asp-route-id="@report.Id" class="btn btn-pup-maroon btn-sm">Edit</a>
+                            <form asp-action="MarkResolved" asp-route-id="@report.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success btn-sm">Mark as Resolved</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small align-self-center me-2">Resolved reports cannot be edited.</span>
+                        }
+                        <a asp-action="Delete" asp-route-id="@report.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 mb-0 text-pup-maroon fw-semibold">
+            Possible Matches (@Model.PossibleMatches.Count)
+        </h2>
+        <small class="text-muted">Available found items in the same category (@report.Category?.Name) and location (@report.Location?.Name).</small>
+    </div>
+    <div class="card-body">
+        @if (!Model.PossibleMatches.Any())
+        {
+            <p class="text-muted mb-0 small">No available found items currently match this category and location.</p>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                @foreach (var match in Model.PossibleMatches)
+                {
+                    var thumb = match.Images.FirstOrDefault()?.FilePath;
+                    <div class="col">
+                        <div class="card h-100 border">
+                            @if (!string.IsNullOrEmpty(thumb))
+                            {
+                                <img src="@thumb" class="card-img-top object-fit-cover" style="height: 150px;" alt="@match.Title" />
+                            }
+                            <div class="card-body d-flex flex-column">
+                                <h3 class="h6 card-title mb-1">@match.Title</h3>
+                                <small class="text-muted mb-2">Found @match.DateFound.ToString("MMM dd, yyyy")</small>
+                                <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@match.Id" class="btn btn-outline-dark btn-sm mt-auto">
+                                    View Found Item
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
