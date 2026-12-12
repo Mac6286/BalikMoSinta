@@ -97,6 +97,122 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Electronics"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "IDs"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Bags"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Clothing"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Keys"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Books"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Others"
+                        });
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Location", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Locations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Ninoy Aquino Library and Learning Resources Center",
+                            Name = "Library"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "PUP Lagoon and Campus Food Court Areas",
+                            Name = "Canteen"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "PUP Gymnasium and Sports Complex",
+                            Name = "Gym"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "PUP Mabini Campus Main Academic Building",
+                            Name = "Main Building"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "PUP Interfaith Chapel and Quiet Grounds",
+                            Name = "Chapel"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Other PUP Campus Buildings or Outdoor Areas",
+                            Name = "Others"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
