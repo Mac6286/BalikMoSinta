@@ -1,0 +1,37 @@
+@model BalikMoSinta.Web.ViewModels.ClaimFormViewModel
+@{
+    ViewData["Title"] = "Edit Claim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-pup-maroon text-white py-3">
+                <h1 class="h4 mb-0">Edit Pending Claim</h1>
+                <small class="text-pup-gold">@Model.FoundItemTitle</small>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="FoundItemId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProofDescription" class="form-label fw-medium"></label>
+                        <textarea asp-for="ProofDescription" rows="5" class="form-control"></textarea>
+                        <span asp-validation-for="ProofDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pup-maroon">Save Changes</button>
+                        <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@Model.FoundItemId" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

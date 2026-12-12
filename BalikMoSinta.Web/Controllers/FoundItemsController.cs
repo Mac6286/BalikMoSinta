@@ -13,7 +13,8 @@ namespace BalikMoSinta.Web.Controllers;
 public class FoundItemsController(
     ApplicationDbContext context,
     UserManager<ApplicationUser> userManager,
-    ImageService imageService) : Controller
+    ImageService imageService,
+    NotificationService notificationService) : Controller
 {
     [AllowAnonymous]
     public async Task<IActionResult> Index()
@@ -39,6 +40,7 @@ public class FoundItemsController(
             .Include(f => f.Location)
             .Include(f => f.Images)
             .Include(f => f.User)
+            .Include(f => f.Claims)
             .FirstOrDefaultAsync(f => f.Id == id);
 
         if (item == null)
@@ -48,15 +50,34 @@ public class FoundItemsController(
 
         var currentUserId = userManager.GetUserId(User);
         var isOwner = currentUserId != null && item.UserId == currentUserId;
+        var currentUserClaim = currentUserId == null
+            ? null
+            : item.Claims
+                .Where(c => c.ClaimantUserId == currentUserId)
+                .OrderByDescending(c => c.DateSubmitted)
+                .FirstOrDefault();
+
+        var hasApprovedClaim = currentUserId != null &&
+            item.Claims.Any(c => c.ClaimantUserId == currentUserId && c.Status == ClaimStatus.Approved);
+
+        var canViewPrivateDetails = isOwner || hasApprovedClaim;
+        var hasPendingClaim = currentUserId != null &&
+            item.Claims.Any(c => c.ClaimantUserId == currentUserId && c.Status == ClaimStatus.Pending);
 
         var vm = new FoundItemDetailsViewModel
         {
             Item = item,
             IsOwner = isOwner,
-            CanViewPrivateDetails = isOwner,
+            CanViewPrivateDetails = canViewPrivateDetails,
             FinderName = item.User?.FullName ?? "PUP User",
-            FinderEmail = isOwner ? item.User?.Email : null,
-            FinderContactNumber = isOwner ? item.User?.ContactNumber : null
+            FinderEmail = canViewPrivateDetails ? item.User?.Email : null,
+            FinderContactNumber = canViewPrivateDetails ? item.User?.ContactNumber : null,
+            CurrentUserClaim = currentUserClaim,
+            CanSubmitClaim = currentUserId != null
+                             && !isOwner
+                             && item.Status != FoundItemStatus.Returned
+                             && !hasPendingClaim,
+            PendingClaimsCount = isOwner ? item.Claims.Count(c => c.Status == ClaimStatus.Pending) : 0
         };
 
         return View(vm);
@@ -261,6 +282,7 @@ public class FoundItemsController(
     {
         var item = await context.FoundItems
             .Include(f => f.Images)
+            .Include(f => f.Claims)
             .FirstOrDefaultAsync(f => f.Id == id);
 
         if (item == null)
@@ -278,6 +300,19 @@ public class FoundItemsController(
         {
             TempData["Error"] = "A returned item cannot be deleted.";
             return RedirectToAction(nameof(Details), new { id = item.Id });
+        }
+
+        var pendingClaimants = item.Claims
+            .Where(c => c.Status == ClaimStatus.Pending)
+            .Select(c => c.ClaimantUserId)
+            .Distinct()
+            .ToList();
+
+        foreach (var claimantId in pendingClaimants)
+        {
+            notificationService.Queue(
+                claimantId,
+                $"The found item \"{item.Title}\" you claimed was deleted by the finder.");
         }
 
         var filePaths = item.Images.Select(i => i.FilePath).ToList();
