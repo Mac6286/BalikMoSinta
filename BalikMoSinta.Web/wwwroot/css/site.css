@@ -26,6 +26,10 @@ body {
   background-color: var(--pup-maroon) !important;
 }
 
+.bg-pup-gold-soft {
+  background-color: var(--pup-gold-soft) !important;
+}
+
 .text-pup-maroon {
   color: var(--pup-maroon) !important;
 }
