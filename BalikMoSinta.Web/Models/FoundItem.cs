@@ -45,4 +45,5 @@ public class FoundItem
     public Category? Category { get; set; }
     public Location? Location { get; set; }
     public ICollection<ItemImage> Images { get; set; } = new List<ItemImage>();
+    public ICollection<Claim> Claims { get; set; } = new List<Claim>();
 }

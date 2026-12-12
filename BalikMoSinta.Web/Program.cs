@@ -22,6 +22,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddScoped<ImageService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

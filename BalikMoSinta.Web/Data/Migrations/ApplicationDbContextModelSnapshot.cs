@@ -152,6 +152,41 @@ namespace BalikMoSinta.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Claim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimantUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("DateSubmitted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FoundItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProofDescription")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimantUserId");
+
+                    b.HasIndex("FoundItemId");
+
+                    b.ToTable("Claims");
+                });
+
             modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
                 {
                     b.Property<int>("Id")
@@ -339,6 +374,36 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.ToTable("LostReports");
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -476,6 +541,25 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Claim", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "ClaimantUser")
+                        .WithMany("Claims")
+                        .HasForeignKey("ClaimantUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.FoundItem", "FoundItem")
+                        .WithMany("Claims")
+                        .HasForeignKey("FoundItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClaimantUser");
+
+                    b.Navigation("FoundItem");
+                });
+
             modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
                 {
                     b.HasOne("BalikMoSinta.Web.Models.Category", "Category")
@@ -547,6 +631,17 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.Notification", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "User")
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -600,13 +695,19 @@ namespace BalikMoSinta.Web.Data.Migrations
 
             modelBuilder.Entity("BalikMoSinta.Web.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("Claims");
+
                     b.Navigation("FoundItems");
 
                     b.Navigation("LostReports");
+
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
                 {
+                    b.Navigation("Claims");
+
                     b.Navigation("Images");
                 });
 
