@@ -1,0 +1,54 @@
+@model IEnumerable<BalikMoSinta.Web.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    var hasUnread = Model.Any(n => !n.IsRead);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0 text-pup-maroon fw-bold">Notifications</h1>
+        <p class="text-muted small mb-0">Updates on your claims and found items.</p>
+    </div>
+    @if (hasUnread)
+    {
+        <form asp-action="MarkAllAsRead" method="post">
+            <button type="submit" class="btn btn-outline-dark btn-sm">Mark All as Read</button>
+        </form>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <h2 class="h5 text-muted">No notifications yet</h2>
+            <p class="text-muted small mb-0">You will see updates here when someone claims your found item or reviews your claim.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="list-group shadow-sm">
+        @foreach (var notification in Model)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center @(notification.IsRead ? "bg-white text-muted" : "bg-pup-gold-soft fw-medium")">
+                <div>
+                    <div class="mb-1">
+                        @if (!notification.IsRead)
+                        {
+                            <span class="badge bg-pup-maroon me-2">New</span>
+                        }
+                        @notification.Message
+                    </div>
+                    <small class="text-muted">@notification.DateCreated.ToString("MMM dd, yyyy h:mm tt")</small>
+                </div>
+                @if (!notification.IsRead)
+                {
+                    <form asp-action="MarkAsRead" asp-route-id="@notification.Id" method="post" class="ms-3">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

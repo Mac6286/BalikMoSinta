@@ -1,0 +1,130 @@
+@model BalikMoSinta.Web.ViewModels.MyPostsViewModel
+@{
+    ViewData["Title"] = "My Posts";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-pup-maroon fw-bold">My Posts</h1>
+        <p class="text-muted small mb-0">Manage the found items and lost reports you have posted.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="FoundItems" asp-action="Create" class="btn btn-pup-maroon btn-sm">+ Report Found Item</a>
+        <a asp-controller="LostReports" asp-action="Create" class="btn btn-pup-gold btn-sm">+ Report Lost Item</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 mb-0 text-pup-maroon fw-semibold">My Found Items (@Model.FoundItems.Count)</h2>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.FoundItems.Any())
+        {
+            <p class="text-muted small p-4 mb-0">You have not posted any found items yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Date Found</th>
+                            <th>Status</th>
+                            <th>Claims</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.FoundItems)
+                        {
+                            var pendingCount = item.Claims.Count(c => c.Status == ClaimStatus.Pending);
+                            var badgeClass = item.Status switch
+                            {
+                                FoundItemStatus.Available => "bg-success",
+                                FoundItemStatus.ClaimPending => "bg-warning text-dark",
+                                FoundItemStatus.Returned => "bg-secondary",
+                                _ => "bg-secondary"
+                            };
+                            <tr>
+                                <td><a asp-controller="FoundItems" asp-action="Details" asp-route-id="@item.Id" class="fw-semibold link-pup-maroon">@item.Title</a></td>
+                                <td>@item.Category?.Name</td>
+                                <td>@item.Location?.Name</td>
+                                <td>@item.DateFound.ToString("MMM dd, yyyy")</td>
+                                <td><span class="badge @badgeClass">@item.Status</span></td>
+                                <td>
+                                    <a asp-controller="Claims" asp-action="Review" asp-route-foundItemId="@item.Id" class="btn btn-sm btn-outline-dark">
+                                        Review @(pendingCount > 0 ? $"({pendingCount})" : $"({item.Claims.Count})")
+                                    </a>
+                                </td>
+                                <td class="text-end">
+                                    @if (item.Status != FoundItemStatus.Returned)
+                                    {
+                                        <a asp-controller="FoundItems" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        <a asp-controller="FoundItems" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Returned</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 mb-0 text-pup-maroon fw-semibold">My Lost Reports (@Model.LostReports.Count)</h2>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.LostReports.Any())
+        {
+            <p class="text-muted small p-4 mb-0">You have not posted any lost reports yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Date Lost</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var report in Model.LostReports)
+                        {
+                            var badgeClass = report.Status == LostReportStatus.Open ? "bg-danger" : "bg-secondary";
+                            <tr>
+                                <td><a asp-controller="LostReports" asp-action="Details" asp-route-id="@report.Id" class="fw-semibold link-pup-maroon">@report.Title</a></td>
+                                <td>@report.Category?.Name</td>
+                                <td>@report.Location?.Name</td>
+                                <td>@report.DateLost.ToString("MMM dd, yyyy")</td>
+                                <td><span class="badge @badgeClass">@report.Status</span></td>
+                                <td class="text-end">
+                                    @if (report.Status == LostReportStatus.Open)
+                                    {
+                                        <a asp-controller="LostReports" asp-action="Edit" asp-route-id="@report.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    }
+                                    <a asp-controller="LostReports" asp-action="Delete" asp-route-id="@report.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
