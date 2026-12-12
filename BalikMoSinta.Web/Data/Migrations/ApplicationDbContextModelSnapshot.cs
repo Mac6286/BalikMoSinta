@@ -152,6 +152,85 @@ namespace BalikMoSinta.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateFound")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StorageLocation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("FoundItems");
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.ItemImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int?>("FoundItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LostReportId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FoundItemId");
+
+                    b.ToTable("ItemImages", t =>
+                        {
+                            t.HasCheckConstraint("CK_ItemImage_SingleParent", "([LostReportId] IS NOT NULL AND [FoundItemId] IS NULL) OR ([LostReportId] IS NULL AND [FoundItemId] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("BalikMoSinta.Web.Models.Location", b =>
                 {
                     b.Property<int>("Id")
@@ -350,6 +429,43 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "User")
+                        .WithMany("FoundItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.ItemImage", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.FoundItem", "FoundItem")
+                        .WithMany("Images")
+                        .HasForeignKey("FoundItemId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("FoundItem");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -399,6 +515,16 @@ namespace BalikMoSinta.Web.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("FoundItems");
+                });
+
+            modelBuilder.Entity("BalikMoSinta.Web.Models.FoundItem", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

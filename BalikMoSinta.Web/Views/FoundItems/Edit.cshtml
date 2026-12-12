@@ -1,0 +1,95 @@
+@model BalikMoSinta.Web.ViewModels.FoundItemFormViewModel
+@{
+    ViewData["Title"] = "Edit Found Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-pup-maroon text-white py-3">
+                <h1 class="h4 mb-0">Edit Found Item</h1>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-medium"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-medium"></label>
+                            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LocationId" class="form-label fw-medium"></label>
+                            <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select"></select>
+                            <span asp-validation-for="LocationId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="DateFound" class="form-label fw-medium"></label>
+                            <input asp-for="DateFound" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateFound" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="StorageLocation" class="form-label fw-medium"></label>
+                            <input asp-for="StorageLocation" class="form-control" />
+                            <span asp-validation-for="StorageLocation" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-medium"></label>
+                        <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    @if (Model.ExistingImages.Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Existing Photos (check any to remove)</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach (var img in Model.ExistingImages)
+                                {
+                                    <div class="border rounded p-2 text-center bg-light">
+                                        <img src="@img.FilePath" class="rounded d-block mb-1" style="width: 90px; height: 90px; object-fit: cover;" alt="Existing photo" />
+                                        <div class="form-check form-check-inline mb-0">
+                                            <input class="form-check-input" type="checkbox" name="RemoveImageIds" value="@img.Id" id="rm_@img.Id" />
+                                            <label class="form-check-label small" for="rm_@img.Id">Remove</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Photos" class="form-label fw-medium">Add New Photos</label>
+                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <div class="form-text text-warning-emphasis fw-medium">
+                            Privacy reminder: Please cover ID numbers, student numbers, and other personal details in photos.
+                        </div>
+                        <span asp-validation-for="Photos" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pup-maroon">Save Changes</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

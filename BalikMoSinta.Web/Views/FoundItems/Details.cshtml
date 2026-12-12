@@ -1,0 +1,105 @@
+@model BalikMoSinta.Web.ViewModels.FoundItemDetailsViewModel
+@{
+    ViewData["Title"] = Model.Item.Title;
+    var item = Model.Item;
+    var badgeClass = item.Status switch
+    {
+        FoundItemStatus.Available => "bg-success",
+        FoundItemStatus.ClaimPending => "bg-warning text-dark",
+        FoundItemStatus.Returned => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index" class="link-pup-maroon">Found Items</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@item.Title</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        @if (item.Images.Any())
+        {
+            <div class="card border-0 shadow-sm p-2">
+                <img src="@item.Images.First().FilePath" class="img-fluid rounded mb-2" style="max-height: 360px; object-fit: contain;" alt="@item.Title" />
+                @if (item.Images.Count > 1)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var img in item.Images)
+                        {
+                            <a href="@img.FilePath" target="_blank" rel="noopener">
+                                <img src="@img.FilePath" class="rounded border" style="width: 72px; height: 72px; object-fit: cover;" alt="@item.Title" />
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm bg-light d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
+                <span>No photos uploaded</span>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge @badgeClass fs-6">@item.Status</span>
+                    <small class="text-muted">Found on @item.DateFound.ToString("MMMM dd, yyyy")</small>
+                </div>
+
+                <h1 class="h3 fw-bold text-pup-maroon mb-2">@item.Title</h1>
+                <p class="text-muted small mb-3">
+                    <strong>Category:</strong> @item.Category?.Name &nbsp;|&nbsp;
+                    <strong>Location:</strong> @item.Location?.Name
+                </p>
+
+                <h2 class="h6 fw-semibold">Description</h2>
+                <p class="mb-4" style="white-space: pre-line;">@item.Description</p>
+
+                <div class="border-top pt-3 mb-3">
+                    <h2 class="h6 fw-semibold">Finder &amp; Storage Details</h2>
+                    <p class="mb-1 small"><strong>Posted by:</strong> @Model.FinderName</p>
+                    @if (Model.CanViewPrivateDetails)
+                    {
+                        <p class="mb-1 small"><strong>Storage Location:</strong> @item.StorageLocation</p>
+                        @if (!string.IsNullOrEmpty(Model.FinderEmail))
+                        {
+                            <p class="mb-1 small"><strong>Email:</strong> @Model.FinderEmail</p>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FinderContactNumber))
+                        {
+                            <p class="mb-0 small"><strong>Contact Number:</strong> @Model.FinderContactNumber</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">
+                            Storage location and finder contact details are hidden for privacy until a claim is approved.
+                        </p>
+                    }
+                </div>
+
+                @if (Model.IsOwner)
+                {
+                    <div class="d-flex gap-2 border-top pt-3">
+                        @if (item.Status != FoundItemStatus.Returned)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-pup-maroon btn-sm">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Returned items cannot be edited or deleted.</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

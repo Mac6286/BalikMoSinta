@@ -1,5 +1,6 @@
 using BalikMoSinta.Web.Data;
 using BalikMoSinta.Web.Models;
+using BalikMoSinta.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+builder.Services.AddScoped<ImageService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

@@ -9,10 +9,42 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Location> Locations => Set<Location>();
+    public DbSet<FoundItem> FoundItems => Set<FoundItem>();
+    public DbSet<ItemImage> ItemImages => Set<ItemImage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<FoundItem>(entity =>
+        {
+            entity.HasOne(f => f.User)
+                .WithMany(u => u.FoundItems)
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(f => f.Category)
+                .WithMany()
+                .HasForeignKey(f => f.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(f => f.Location)
+                .WithMany()
+                .HasForeignKey(f => f.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ItemImage>(entity =>
+        {
+            entity.ToTable(t => t.HasCheckConstraint(
+                "CK_ItemImage_SingleParent",
+                "([LostReportId] IS NOT NULL AND [FoundItemId] IS NULL) OR ([LostReportId] IS NULL AND [FoundItemId] IS NOT NULL)"));
+
+            entity.HasOne(i => i.FoundItem)
+                .WithMany(f => f.Images)
+                .HasForeignKey(i => i.FoundItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Electronics" },
