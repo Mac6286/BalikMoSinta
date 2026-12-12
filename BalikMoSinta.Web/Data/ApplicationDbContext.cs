@@ -10,6 +10,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<FoundItem> FoundItems => Set<FoundItem>();
+    public DbSet<LostReport> LostReports => Set<LostReport>();
     public DbSet<ItemImage> ItemImages => Set<ItemImage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -34,6 +35,24 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<LostReport>(entity =>
+        {
+            entity.HasOne(l => l.User)
+                .WithMany(u => u.LostReports)
+                .HasForeignKey(l => l.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(l => l.Category)
+                .WithMany()
+                .HasForeignKey(l => l.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(l => l.Location)
+                .WithMany()
+                .HasForeignKey(l => l.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         builder.Entity<ItemImage>(entity =>
         {
             entity.ToTable(t => t.HasCheckConstraint(
@@ -43,6 +62,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(i => i.FoundItem)
                 .WithMany(f => f.Images)
                 .HasForeignKey(i => i.FoundItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(i => i.LostReport)
+                .WithMany(l => l.Images)
+                .HasForeignKey(i => i.LostReportId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

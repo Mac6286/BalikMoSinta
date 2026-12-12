@@ -20,4 +20,5 @@ public class ApplicationUser : IdentityUser
     public string ContactNumber { get; set; } = string.Empty;
 
     public ICollection<FoundItem> FoundItems { get; set; } = new List<FoundItem>();
+    public ICollection<LostReport> LostReports { get; set; } = new List<LostReport>();
 }

@@ -17,4 +17,5 @@ public class ItemImage
     public string FilePath { get; set; } = string.Empty;
 
     public FoundItem? FoundItem { get; set; }
+    public LostReport? LostReport { get; set; }
 }
