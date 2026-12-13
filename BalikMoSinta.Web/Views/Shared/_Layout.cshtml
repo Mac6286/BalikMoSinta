@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - BalikMoSinta</title>
+    <link rel="icon" type="image/png" href="~/images/balikmosinta-logo.png" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,8 +14,9 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-pup-maroon navbar-pup border-bottom border-warning border-2 shadow-sm mb-3">
             <div class="container">
-                <a class="navbar-brand fw-bold text-pup-gold" asp-area="" asp-controller="Home" asp-action="Index">
-                    BalikMoSinta
+                <a class="navbar-brand fw-bold text-pup-gold d-inline-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/balikmosinta-logo.png" alt="BalikMoSinta logo" width="32" height="32" class="rounded-circle border border-warning" asp-append-version="true" />
+                    <span>BalikMoSinta</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -67,8 +69,9 @@
     </div>
 
     <footer class="border-top footer text-muted bg-white">
-        <div class="container py-2 small">
-            &copy; 2026 - BalikMoSinta (PUP Lost and Found System)
+        <div class="container py-2 small d-flex align-items-center gap-2">
+            <img src="~/images/balikmosinta-logo.png" alt="" width="20" height="20" class="rounded-circle" asp-append-version="true" />
+            <span>&copy; 2026 - BalikMoSinta (PUP Lost and Found System)</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
