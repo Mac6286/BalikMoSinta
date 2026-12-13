@@ -23,13 +23,14 @@
 
                     <div class="mb-3">
                         <label asp-for="Input.Email" class="form-label fw-medium"></label>
-                        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                        <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" placeholder="name@example.com" />
                         <span asp-validation-for="Input.Email" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Input.ContactNumber" class="form-label fw-medium"></label>
-                        <input asp-for="Input.ContactNumber" class="form-control" autocomplete="tel" placeholder="09XX-XXX-XXXX" />
+                        <input asp-for="Input.ContactNumber" class="form-control" autocomplete="tel" placeholder="09XX-XXX-XXXX or +639XX-XXX-XXXX" />
+                        <div class="form-text">Enter a Philippine mobile number; +63 numbers are saved in 09 format.</div>
                         <span asp-validation-for="Input.ContactNumber" class="text-danger small"></span>
                     </div>
 
