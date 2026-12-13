@@ -1,0 +1,32 @@
+@model BalikMoSinta.Web.ViewModels.LostReportCommentEditViewModel
+@{
+    ViewData["Title"] = "Edit Comment";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-pup-maroon text-white py-3">
+                <h1 class="h4 mb-0">Edit Comment</h1>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">On lost report: <strong>@Model.ReportTitle</strong></p>
+                <form asp-action="EditComment" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label asp-for="Content" class="form-label fw-medium"></label>
+                        <textarea asp-for="Content" class="form-control" rows="4" maxlength="2000"></textarea>
+                        <span asp-validation-for="Content" class="text-danger small"></span>
+                    </div>
+
+                    @section Scripts {
+                        <partial name="_ValidationScriptsPartial" />
+                    }
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pup-maroon">Save Changes</button>
+                        <a asp-action="Details" asp-route-id="@Model.LostReportId" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

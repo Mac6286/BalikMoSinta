@@ -374,6 +374,45 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.ToTable("LostReports");
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.LostReportComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateEdited")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("LostReportId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LostReportId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LostReportComments");
+                });
+
             modelBuilder.Entity("BalikMoSinta.Web.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -385,6 +424,9 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("FoundItemId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
@@ -393,11 +435,16 @@ namespace BalikMoSinta.Web.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("TargetType")
+                        .HasColumnType("int");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FoundItemId");
 
                     b.HasIndex("UserId");
 
@@ -631,13 +678,38 @@ namespace BalikMoSinta.Web.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BalikMoSinta.Web.Models.LostReportComment", b =>
+                {
+                    b.HasOne("BalikMoSinta.Web.Models.LostReport", "LostReport")
+                        .WithMany("Comments")
+                        .HasForeignKey("LostReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "User")
+                        .WithMany("LostReportComments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("LostReport");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BalikMoSinta.Web.Models.Notification", b =>
                 {
+                    b.HasOne("BalikMoSinta.Web.Models.FoundItem", "FoundItem")
+                        .WithMany()
+                        .HasForeignKey("FoundItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("BalikMoSinta.Web.Models.ApplicationUser", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("FoundItem");
 
                     b.Navigation("User");
                 });
@@ -699,6 +771,8 @@ namespace BalikMoSinta.Web.Data.Migrations
 
                     b.Navigation("FoundItems");
 
+                    b.Navigation("LostReportComments");
+
                     b.Navigation("LostReports");
 
                     b.Navigation("Notifications");
@@ -713,6 +787,8 @@ namespace BalikMoSinta.Web.Data.Migrations
 
             modelBuilder.Entity("BalikMoSinta.Web.Models.LostReport", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Images");
                 });
 #pragma warning restore 612, 618

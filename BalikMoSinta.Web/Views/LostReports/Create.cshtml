@@ -50,7 +50,8 @@
 
                     <div class="mb-3">
                         <label asp-for="Photos" class="form-label fw-medium"></label>
-                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" data-removable-file-input />
+                        <div class="d-flex flex-wrap gap-3 mt-2" data-removable-file-list aria-live="polite"></div>
                         <div class="form-text text-warning-emphasis fw-medium">
                             Privacy reminder: Please cover ID numbers, student numbers, and other personal details in photos.
                         </div>

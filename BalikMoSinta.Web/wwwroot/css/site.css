@@ -82,8 +82,27 @@ body {
   color: var(--pup-gold) !important;
 }
 
+.notification-open-button {
+  font: inherit;
+  text-align: left;
+  vertical-align: baseline;
+}
+
 .register-validation-summary ul {
   margin-bottom: 0;
+}
+
+.lost-report-comments-list {
+  max-height: 21.5rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.btn-outline-danger:hover,
+.btn-check:hover + .btn-outline-danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #ffffff;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {

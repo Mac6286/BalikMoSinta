@@ -38,7 +38,18 @@ else
                         {
                             <span class="badge bg-pup-maroon me-2">New</span>
                         }
-                        @notification.Message
+                        @if (notification.FoundItemId.HasValue && notification.TargetType.HasValue)
+                        {
+                            <form asp-action="Open" asp-route-id="@notification.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-link notification-open-button link-pup-maroon text-decoration-none p-0">
+                                    @notification.Message
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            @notification.Message
+                        }
                     </div>
                     <small class="text-muted">@notification.DateCreated.ToString("MMM dd, yyyy h:mm tt")</small>
                 </div>

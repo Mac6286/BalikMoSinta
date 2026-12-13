@@ -41,6 +41,30 @@ public class LostReportDetailsViewModel
 {
     public LostReport Report { get; set; } = null!;
     public bool IsOwner { get; set; }
+    public bool IsAuthenticated { get; set; }
+    public string? CurrentUserId { get; set; }
     public string ReporterName { get; set; } = string.Empty;
     public List<FoundItem> PossibleMatches { get; set; } = new();
+    public List<LostReportComment> Comments { get; set; } = new();
+    public LostReportCommentFormViewModel NewComment { get; set; } = new();
+}
+
+public class LostReportCommentFormViewModel
+{
+    [Required]
+    [StringLength(2000)]
+    [Display(Name = "Comment")]
+    public string Content { get; set; } = string.Empty;
+}
+
+public class LostReportCommentEditViewModel
+{
+    public int Id { get; set; }
+    public int LostReportId { get; set; }
+    public string ReportTitle { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(2000)]
+    [Display(Name = "Comment")]
+    public string Content { get; set; } = string.Empty;
 }

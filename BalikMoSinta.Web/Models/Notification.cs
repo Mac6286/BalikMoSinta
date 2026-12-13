@@ -20,5 +20,10 @@ public class Notification
 
     public DateTime DateCreated { get; set; } = DateTime.Now;
 
+    public NotificationTargetType? TargetType { get; set; }
+
+    public int? FoundItemId { get; set; }
+
     public ApplicationUser? User { get; set; }
+    public FoundItem? FoundItem { get; set; }
 }

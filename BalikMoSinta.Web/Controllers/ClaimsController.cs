@@ -108,7 +108,11 @@ public class ClaimsController(
 
         context.Claims.Add(claim);
         item.Status = FoundItemStatus.ClaimPending;
-        notificationService.Queue(item.UserId, $"New claim submitted for your found item \"{item.Title}\".");
+        notificationService.Queue(
+            item.UserId,
+            $"New claim submitted for your found item \"{item.Title}\".",
+            NotificationTargetType.ReviewClaims,
+            item.Id);
 
         await context.SaveChangesAsync();
 
@@ -307,7 +311,9 @@ public class ClaimsController(
         claim.FoundItem.Status = FoundItemStatus.Returned;
         notificationService.Queue(
             claim.ClaimantUserId,
-            $"Your claim for \"{claim.FoundItem.Title}\" was approved! View the item details for storage location and finder contact info.");
+            $"Your claim for \"{claim.FoundItem.Title}\" was approved! View the item details for storage location and finder contact info.",
+            NotificationTargetType.FoundItemDetails,
+            claim.FoundItemId);
 
         var otherPendingClaims = await context.Claims
             .Where(c => c.FoundItemId == claim.FoundItemId && c.Id != claim.Id && c.Status == ClaimStatus.Pending)
@@ -318,7 +324,9 @@ public class ClaimsController(
             other.Status = ClaimStatus.Rejected;
             notificationService.Queue(
                 other.ClaimantUserId,
-                $"Your claim for \"{claim.FoundItem.Title}\" was rejected because another claim was approved.");
+                $"Your claim for \"{claim.FoundItem.Title}\" was rejected because another claim was approved.",
+                NotificationTargetType.FoundItemDetails,
+                claim.FoundItemId);
         }
 
         await context.SaveChangesAsync();
@@ -355,7 +363,9 @@ public class ClaimsController(
         claim.Status = ClaimStatus.Rejected;
         notificationService.Queue(
             claim.ClaimantUserId,
-            $"Your claim for \"{claim.FoundItem.Title}\" was rejected by the finder.");
+            $"Your claim for \"{claim.FoundItem.Title}\" was rejected by the finder.",
+            NotificationTargetType.FoundItemDetails,
+            claim.FoundItemId);
 
         var otherPendingExists = await context.Claims.AnyAsync(c =>
             c.FoundItemId == claim.FoundItemId &&

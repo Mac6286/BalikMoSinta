@@ -11,6 +11,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<FoundItem> FoundItems => Set<FoundItem>();
     public DbSet<LostReport> LostReports => Set<LostReport>();
+    public DbSet<LostReportComment> LostReportComments => Set<LostReportComment>();
     public DbSet<Claim> Claims => Set<Claim>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ItemImage> ItemImages => Set<ItemImage>();
@@ -55,6 +56,19 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<LostReportComment>(entity =>
+        {
+            entity.HasOne(c => c.LostReport)
+                .WithMany(l => l.Comments)
+                .HasForeignKey(c => c.LostReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(c => c.User)
+                .WithMany(u => u.LostReportComments)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         builder.Entity<Claim>(entity =>
         {
             entity.HasOne(c => c.FoundItem)
@@ -74,6 +88,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(n => n.FoundItem)
+                .WithMany()
+                .HasForeignKey(n => n.FoundItemId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<ItemImage>(entity =>

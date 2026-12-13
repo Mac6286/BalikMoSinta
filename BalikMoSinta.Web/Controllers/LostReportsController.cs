@@ -33,6 +33,157 @@ public class LostReportsController(
     [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
+        var vm = await BuildDetailsViewModelAsync(id);
+        return vm == null ? NotFound() : View(vm);
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment(
+        int id,
+        [Bind(Prefix = "NewComment")] LostReportCommentFormViewModel model)
+    {
+        var report = await context.LostReports
+            .AsNoTracking()
+            .Where(l => l.Id == id)
+            .Select(l => new { l.Id, l.Status })
+            .FirstOrDefaultAsync();
+
+        if (report == null)
+        {
+            return NotFound();
+        }
+
+        if (report.Status == LostReportStatus.Resolved)
+        {
+            TempData["Error"] = "Comments are closed for resolved lost reports.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var isAuthenticated = User.Identity?.IsAuthenticated == true;
+        var currentUser = isAuthenticated ? await userManager.GetUserAsync(User) : null;
+        if (isAuthenticated && currentUser == null)
+        {
+            return Forbid();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var details = await BuildDetailsViewModelAsync(id);
+            if (details == null)
+            {
+                return NotFound();
+            }
+
+            details.NewComment = model;
+            return View("Details", details);
+        }
+
+        context.LostReportComments.Add(new LostReportComment
+        {
+            LostReportId = id,
+            UserId = currentUser?.Id,
+            DisplayName = currentUser?.FullName ?? "Anonymous",
+            Content = model.Content.Trim(),
+            DateCreated = DateTime.Now
+        });
+
+        await context.SaveChangesAsync();
+        TempData["Success"] = "Your comment was posted.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [Authorize]
+    public async Task<IActionResult> EditComment(int id)
+    {
+        var comment = await context.LostReportComments
+            .Include(c => c.LostReport)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (comment == null)
+        {
+            return NotFound();
+        }
+
+        if (comment.UserId == null || comment.UserId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        return View(new LostReportCommentEditViewModel
+        {
+            Id = comment.Id,
+            LostReportId = comment.LostReportId,
+            ReportTitle = comment.LostReport?.Title ?? "Lost report",
+            Content = comment.Content
+        });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditComment(int id, LostReportCommentEditViewModel model)
+    {
+        var comment = await context.LostReportComments
+            .Include(c => c.LostReport)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (comment == null)
+        {
+            return NotFound();
+        }
+
+        if (comment.UserId == null || comment.UserId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.Id = comment.Id;
+            model.LostReportId = comment.LostReportId;
+            model.ReportTitle = comment.LostReport?.Title ?? "Lost report";
+            return View(model);
+        }
+
+        comment.Content = model.Content.Trim();
+        comment.DateEdited = DateTime.Now;
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = "Your comment was updated.";
+        return RedirectToAction(nameof(Details), new { id = comment.LostReportId });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteComment(int id)
+    {
+        var comment = await context.LostReportComments
+            .Include(c => c.LostReport)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (comment == null)
+        {
+            return NotFound();
+        }
+
+        if (comment.LostReport?.UserId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        var reportId = comment.LostReportId;
+        context.LostReportComments.Remove(comment);
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = "The comment was deleted.";
+        return RedirectToAction(nameof(Details), new { id = reportId });
+    }
+
+    private async Task<LostReportDetailsViewModel?> BuildDetailsViewModelAsync(int id)
+    {
         var report = await context.LostReports
             .AsNoTracking()
             .Include(l => l.Category)
@@ -43,11 +194,10 @@ public class LostReportsController(
 
         if (report == null)
         {
-            return NotFound();
+            return null;
         }
 
         var currentUserId = userManager.GetUserId(User);
-        var isOwner = currentUserId != null && report.UserId == currentUserId;
 
         var possibleMatches = await context.FoundItems
             .AsNoTracking()
@@ -60,15 +210,23 @@ public class LostReportsController(
             .OrderByDescending(f => f.DateFound)
             .ToListAsync();
 
-        var vm = new LostReportDetailsViewModel
+        var comments = await context.LostReportComments
+            .AsNoTracking()
+            .Where(c => c.LostReportId == id)
+            .OrderByDescending(c => c.DateCreated)
+            .ThenByDescending(c => c.Id)
+            .ToListAsync();
+
+        return new LostReportDetailsViewModel
         {
             Report = report,
-            IsOwner = isOwner,
+            IsOwner = currentUserId != null && report.UserId == currentUserId,
+            IsAuthenticated = User.Identity?.IsAuthenticated == true,
+            CurrentUserId = currentUserId,
             ReporterName = report.User?.FullName ?? "PUP User",
-            PossibleMatches = possibleMatches
+            PossibleMatches = possibleMatches,
+            Comments = comments
         };
-
-        return View(vm);
     }
 
     [Authorize]

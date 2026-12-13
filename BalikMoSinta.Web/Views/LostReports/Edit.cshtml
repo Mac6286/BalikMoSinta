@@ -54,9 +54,9 @@
                                 {
                                     <div class="border rounded p-2 text-center bg-light">
                                         <img src="@img.FilePath" class="rounded d-block mb-1" style="width: 90px; height: 90px; object-fit: cover;" alt="Existing photo" />
-                                        <div class="form-check form-check-inline mb-0">
-                                            <input class="form-check-input" type="checkbox" name="RemoveImageIds" value="@img.Id" id="rm_@img.Id" />
-                                            <label class="form-check-label small" for="rm_@img.Id">Remove</label>
+                                        <div class="mb-0">
+                                            <input class="btn-check" type="checkbox" name="RemoveImageIds" value="@img.Id" id="rm_@img.Id" autocomplete="off" />
+                                            <label class="btn btn-sm btn-outline-danger py-0 px-2" for="rm_@img.Id">Remove</label>
                                         </div>
                                     </div>
                                 }
@@ -66,7 +66,8 @@
 
                     <div class="mb-3">
                         <label asp-for="Photos" class="form-label fw-medium">Add New Photos</label>
-                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <input asp-for="Photos" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" data-removable-file-input />
+                        <div class="d-flex flex-wrap gap-3 mt-2" data-removable-file-list aria-live="polite"></div>
                         <div class="form-text text-warning-emphasis fw-medium">
                             Privacy reminder: Please cover ID numbers, student numbers, and other personal details in photos.
                         </div>

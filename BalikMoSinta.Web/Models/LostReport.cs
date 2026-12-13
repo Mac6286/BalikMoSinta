@@ -40,4 +40,5 @@ public class LostReport
     public Category? Category { get; set; }
     public Location? Location { get; set; }
     public ICollection<ItemImage> Images { get; set; } = new List<ItemImage>();
+    public ICollection<LostReportComment> Comments { get; set; } = new List<LostReportComment>();
 }

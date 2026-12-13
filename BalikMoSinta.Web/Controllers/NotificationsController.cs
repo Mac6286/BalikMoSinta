@@ -28,6 +28,40 @@ public class NotificationsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Open(int id)
+    {
+        var notification = await context.Notifications
+            .FirstOrDefaultAsync(n => n.Id == id);
+
+        if (notification == null)
+        {
+            return NotFound();
+        }
+
+        var currentUserId = userManager.GetUserId(User)!;
+        if (notification.UserId != currentUserId)
+        {
+            return Forbid();
+        }
+
+        if (!notification.IsRead)
+        {
+            notification.IsRead = true;
+            await context.SaveChangesAsync();
+        }
+
+        return notification.TargetType switch
+        {
+            NotificationTargetType.FoundItemDetails when notification.FoundItemId.HasValue =>
+                RedirectToAction("Details", "FoundItems", new { id = notification.FoundItemId.Value }),
+            NotificationTargetType.ReviewClaims when notification.FoundItemId.HasValue =>
+                RedirectToAction("Review", "Claims", new { foundItemId = notification.FoundItemId.Value }),
+            _ => RedirectToAction(nameof(Index))
+        };
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkAsRead(int id)
     {
         var notification = await context.Notifications.FindAsync(id);

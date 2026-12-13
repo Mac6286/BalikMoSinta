@@ -19,3 +19,9 @@ public enum ClaimStatus
     Approved = 1,
     Rejected = 2
 }
+
+public enum NotificationTargetType
+{
+    FoundItemDetails = 0,
+    ReviewClaims = 1
+}
