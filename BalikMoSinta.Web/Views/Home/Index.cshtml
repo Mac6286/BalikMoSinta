@@ -8,7 +8,7 @@
         <div class="col-lg-8">
             <h1 class="display-6 fw-bold text-pup-gold mb-2">BalikMoSinta</h1>
             <p class="lead mb-3">
-                PUP Campus Lost and Found System. Report lost belongings, turn in found items, and reunite Iskolar ng Bayan with their things.
+                PUP Campus Lost and Found System. Report lost belongings, turn in found items, and reunite PUPians with their treasures.
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a asp-controller="FoundItems" asp-action="Index" class="btn btn-pup-gold">Browse Found Items</a>
@@ -21,33 +21,6 @@
                 {
                     <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light">Register to Post</a>
                 }
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center h-100">
-            <div class="card-body py-4">
-                <div class="display-5 fw-bold text-danger">@Model.LostCount</div>
-                <div class="text-muted fw-medium">Items Lost</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center h-100">
-            <div class="card-body py-4">
-                <div class="display-5 fw-bold text-pup-maroon">@Model.FoundCount</div>
-                <div class="text-muted fw-medium">Items Found</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center h-100">
-            <div class="card-body py-4">
-                <div class="display-5 fw-bold text-success">@Model.ReturnedCount</div>
-                <div class="text-muted fw-medium">Items Returned</div>
             </div>
         </div>
     </div>
